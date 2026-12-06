@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>For Airah</title>
+<meta name="theme-color" content="#06050d" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+@property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+:root{
+  --bg:#06050d; --ink:#f6ecf2; --muted:rgba(246,236,242,.64); --faint:rgba(246,236,242,.3);
+  --pink:#ff8fb8; --rose:#ffc2d9; --gold:#ffd9a0;
+  --glass:rgba(255,255,255,.06); --line:rgba(255,255,255,.13);
+  --serif:'Cormorant Garamond',Georgia,serif; --hand:'Caveat',cursive; --sans:'Inter',system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(120% 90% at 50% 115%,#2b0f2e 0%,#0e0818 48%,var(--bg) 100%)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#glow{position:fixed;left:0;top:0;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;pointer-events:none;z-index:1;
+  background:radial-gradient(circle,rgba(255,143,184,.15),transparent 65%);mix-blend-mode:screen}
+@media (hover:none){#glow{display:none}}
+
+/* ---------- scenes ---------- */
+.scene{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:6vh 6vw 13vh;
+  opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.05);filter:blur(12px);
+  transition:opacity .9s ease,transform 1.2s var(--ease),filter .9s ease,visibility 0s linear 1.2s}
+.scene.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;filter:none;
+  transition:opacity 1.2s ease .35s,transform 1.6s var(--ease) .35s,filter 1.2s ease .35s,visibility 0s}
+.scroll{height:100%;width:100%;overflow-y:auto;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(transparent,#000 3%,#000 95%,transparent);mask-image:linear-gradient(transparent,#000 3%,#000 95%,transparent)}
+.scroll::-webkit-scrollbar{display:none}
+.scene[data-key="intro"] .scroll{-webkit-mask-image:none;mask-image:none}
+.scene[data-key="intro"]{cursor:pointer}
+.inner{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem 0}
+.center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.2rem}
+
+.eyebrow{font-size:.74rem;letter-spacing:.34em;text-transform:uppercase;color:var(--muted)}
+.title{font-family:var(--serif);font-weight:300;font-size:clamp(2.1rem,5.2vw,4rem);line-height:1.08;letter-spacing:-.01em}
+.title em,.lede em{font-style:italic;color:var(--rose)}
+.lede{font-family:var(--serif);font-size:clamp(1.15rem,2.1vw,1.42rem);color:var(--muted);line-height:1.6;max-width:38rem}
+.tiny{font-size:.72rem;color:var(--faint);letter-spacing:.06em}
+
+/* word reveal */
+.w{display:inline-block;opacity:0;transform:translateY(.55em);filter:blur(8px);
+  transition:opacity .9s ease,transform 1.1s var(--ease),filter .9s ease;
+  transition-delay:calc(var(--d,0s) + var(--i,0) * 40ms)}
+.scene.active .reveal:not([data-wait]) .w,.reveal[data-wait].go .w{opacity:1;transform:none;filter:none}
+.fadein{opacity:0;translate:0 14px;transition:opacity 1s ease,translate 1s var(--ease);transition-delay:var(--fd,1.4s)}
+.scene.active .fadein{opacity:1;translate:0 0}
+
+/* ---------- intro ---------- */
+.name{font-family:var(--serif);font-weight:300;font-size:clamp(4.5rem,16vw,11rem);line-height:.95;letter-spacing:.04em;display:flex;
+  filter:drop-shadow(0 0 34px rgba(255,143,184,.35))}
+.name span{display:inline-block;background:linear-gradient(180deg,#fff 10%,var(--rose) 55%,var(--pink));
+  -webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transform:translateY(40px) rotate(6deg);filter:blur(14px);
+  animation:letterIn 1.6s var(--ease) forwards,bob 6s ease-in-out infinite;
+  animation-delay:calc(var(--i)*.14s + .3s),calc(var(--i)*.3s + 2s)}
+@keyframes letterIn{to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.begin{position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  margin-top:1rem;padding:1rem 2.3rem;border-radius:999px;background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(10px);letter-spacing:.28em;text-transform:uppercase;font-size:.74rem;opacity:0;
+  animation:fadeUp 1.2s var(--ease) 2.4s forwards;transition:transform .4s var(--ease)}
+.begin::before{content:"";position:absolute;inset:-1px;padding:1px;border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from var(--a),transparent 0 65%,var(--pink),var(--gold),transparent);animation:spin 3.5s linear infinite;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.begin:hover{transform:translateY(-2px) scale(1.03)}
+@keyframes spin{to{--a:360deg}}
+@keyframes fadeUp{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+
+/* ---------- buttons ---------- */
+.ghost{padding:.65rem 1.4rem;border-radius:999px;border:1px solid var(--line);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);transition:color .3s,border-color .3s,background .3s}
+.ghost:hover{color:var(--ink);border-color:rgba(255,143,184,.6);background:rgba(255,143,184,.08)}
+.hold{display:inline-flex;align-items:center;gap:.8rem;padding:.6rem 1.4rem .6rem .6rem;border-radius:999px;border:1px solid var(--line);background:var(--glass);
+  font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;transition:opacity .8s,border-color .3s}
+.hold.holding{border-color:rgba(255,143,184,.6);color:var(--ink)}
+.hold svg{width:36px;height:36px;rotate:-90deg}
+.hold circle{fill:none;stroke-width:2.5}
+.hold .track{stroke:var(--line)}
+.hold .prog{stroke:var(--pink);stroke-linecap:round;stroke-dasharray:125.66;stroke-dashoffset:calc(125.66 * (1 - var(--p,0)))}
+.hold.done{opacity:0;pointer-events:none}
+
+/* ---------- birthday ---------- */
+.swap{display:grid;place-items:center}
+.swap>*{grid-area:1/1}
+.bday-head{transition:opacity .8s,translate .8s var(--ease)}
+.bday-head.gone{opacity:0;translate:0 -12px}
+.bday-msg{pointer-events:none}
+.cake{position:relative;width:260px;height:250px;margin:1rem 0 1.4rem}
+.plate{position:absolute;bottom:0;left:50%;translate:-50% 0;width:270px;height:20px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.22),rgba(255,255,255,.03) 70%)}
+.tier{position:absolute;left:50%;translate:-50% 0;border-radius:16px 16px 10px 10px;box-shadow:inset 0 -10px 20px rgba(120,20,60,.25)}
+.t1{bottom:10px;width:214px;height:82px;background:linear-gradient(180deg,#ffb3cd,#ec6f9e)}
+.t2{bottom:90px;width:150px;height:58px;background:linear-gradient(180deg,#ffd9e6,#ffa7c6)}
+.tier::before{content:"";position:absolute;top:0;left:0;right:0;height:14px;border-radius:16px 16px 0 0;background:#fff2f7}
+.tier::after{content:"";position:absolute;top:13px;left:4px;right:4px;height:11px;background:radial-gradient(circle at 50% 0,#fff2f7 7px,transparent 7.5px) 0 0/22px 11px repeat-x}
+.candle{position:absolute;bottom:148px;left:50%;width:14px;height:52px;margin-left:-7px;border-radius:4px;background:repeating-linear-gradient(-45deg,#fff 0 6px,#ff9cc0 6px 12px)}
+.wick{position:absolute;top:-8px;left:50%;width:2px;height:9px;margin-left:-1px;background:#3a2a2a;border-radius:2px}
+.flame{position:absolute;top:-46px;left:50%;width:22px;height:38px;margin-left:-11px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+  background:radial-gradient(ellipse at 50% 75%,#fff 0 18%,#ffe39a 32%,#ffae4a 60%,rgba(255,120,60,0) 76%);
+  transform-origin:50% 90%;animation:flicker 1.4s ease-in-out infinite;
+  rotate:calc(var(--lean,0) * 38deg);scale:calc(1 - var(--lean,0) * .45);transition:opacity .5s}
+.flame.out{opacity:0}
+@keyframes flicker{0%,100%{transform:rotate(-2deg) scaleY(1)}25%{transform:rotate(2deg) scaleY(1.07)}50%{transform:rotate(-1deg) scaleY(.95)}75%{transform:rotate(1.5deg) scaleY(1.03)}}
+.halo{position:absolute;bottom:137px;left:50%;width:190px;height:190px;margin-left:-95px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,200,120,.3),transparent 65%);animation:pulse 3s ease-in-out infinite;transition:opacity 1.2s}
+.halo.out{opacity:0}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.smoke{position:absolute;top:-22px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:rgba(225,215,235,.55);filter:blur(4px);
+  opacity:0;animation:smoke 3s ease-out forwards;animation-delay:var(--sd)}
+@keyframes smoke{0%{opacity:.85;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--sx),-120px) scale(4.5)}}
+
+/* ---------- chat ---------- */
+.phone{width:min(380px,92vw);height:min(46vh,440px);margin-top:.6rem;border-radius:30px;overflow:hidden;display:flex;flex-direction:column;
+  background:rgba(14,10,22,.72);border:1px solid var(--line);backdrop-filter:blur(16px);box-shadow:0 30px 90px rgba(0,0,0,.5)}
+.phone-head{display:flex;align-items:center;gap:.75rem;padding:.9rem 1.1rem;border-bottom:1px solid var(--line);text-align:left}
+.ava{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffb3cd,#a57bff);font-size:1.1rem}
+.who b{display:block;font-weight:500;font-size:.92rem}
+.who small{font-size:.7rem;color:var(--faint)}
+.phone-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:.45rem;padding:1rem;scroll-behavior:smooth;scrollbar-width:none}
+.phone-body::-webkit-scrollbar{display:none}
+.msg{max-width:80%;padding:.55rem .9rem;border-radius:20px;font-size:.9rem;line-height:1.38;text-align:left;animation:pop .5s var(--ease) both;word-wrap:break-word}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,#7d55ff,#c06aff);border-bottom-right-radius:6px}
+.msg.her{align-self:flex-start;background:#272132;border-bottom-left-radius:6px}
+.msg.note{align-self:center;background:none;color:var(--faint);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;padding:.6rem 0}
+.msg.end{align-self:center;background:none;font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--rose);padding:.8rem 0}
+.typing{align-self:flex-start;display:flex;gap:4px;padding:.75rem .9rem;border-radius:20px;border-bottom-left-radius:6px;background:#272132;animation:pop .4s var(--ease) both}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:dot 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
+
+/* subtitles under the phone */
+.subs{width:min(540px,92vw);min-height:4.4rem;display:flex;flex-direction:column;align-items:center;gap:.35rem;text-align:center}
+.subs small{font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--faint);transition:opacity .4s ease}
+.subs p{font-family:var(--serif);font-style:italic;font-size:clamp(1.1rem,2vw,1.38rem);line-height:1.35;color:var(--rose);
+  text-shadow:0 0 18px rgba(255,143,184,.25);transition:opacity .45s ease,translate .45s var(--ease),filter .45s ease}
+.subs.hide small,.subs.hide p{opacity:0}
+.subs.swap p{opacity:0;translate:0 6px;filter:blur(4px)}
+
+/* ---------- memories ---------- */
+.mem-wrap{width:min(1050px,100%);height:100%;display:flex;flex-direction:column;align-items:center;gap:.6rem}
+.constellation{position:relative;flex:1;width:100%;min-height:280px}
+#constelLines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0;transition:opacity 1.5s ease 1.2s}
+.scene.active #constelLines{opacity:1}
+#constelLines .guide{stroke:rgba(255,255,255,.16);stroke-width:1;stroke-dasharray:2 7}
+#constelLines .glow{stroke:var(--rose);stroke-width:1.5;filter:drop-shadow(0 0 4px var(--pink));transition:stroke-dashoffset 1.8s var(--ease)}
+.star{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;display:grid;place-items:center;opacity:0;scale:.2;
+  transition:opacity .9s ease,scale 1s var(--ease);transition-delay:var(--sd)}
+.scene.active .star{opacity:1;scale:1}
+.star i{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px rgba(255,194,217,.8);animation:twinkle 2.6s ease-in-out infinite;animation-delay:var(--tw);transition:scale .4s var(--ease),background .4s}
+.star::before{content:"";position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(255,194,217,.55);animation:ring 2.8s ease-out infinite;animation-delay:var(--tw)}
+.star:hover i{scale:1.7}
+.star.seen i{background:var(--rose);box-shadow:0 0 20px 7px rgba(255,143,184,.85);scale:1.35}
+.star.seen::before{animation:none;opacity:0}
+.star span{position:absolute;top:calc(100% - 6px);left:50%;translate:-50% 0;white-space:nowrap;font-family:var(--hand);font-size:1.2rem;color:var(--rose);opacity:0;transition:opacity .6s;pointer-events:none}
+.star:hover span,.star.seen span{opacity:1}
+@keyframes twinkle{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes ring{from{transform:scale(.4);opacity:.9}to{transform:scale(1.7);opacity:0}}
+.mem-foot{min-height:3.2em;text-align:center}
+
+.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:1rem;background:rgba(6,5,13,.55);backdrop-filter:blur(8px);
+  opacity:0;pointer-events:none;transition:opacity .5s;perspective:1200px}
+.modal.open{opacity:1;pointer-events:auto}
+.modal:not(.open),.modal:not(.open) *{pointer-events:none!important}
+.card{position:relative;width:min(430px,90vw);padding:2.4rem 2rem 2rem;border-radius:26px;text-align:center;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.03));border:1px solid var(--line);
+  box-shadow:0 30px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);
+  transform:rotateY(-75deg) translateZ(-220px);opacity:0;transition:transform 1s var(--ease),opacity .6s}
+.modal.open .card{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));opacity:1}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(255,194,217,.18),transparent 55%);pointer-events:none}
+.card-emoji{font-size:2.6rem;margin-bottom:.8rem}
+.card h3{font-family:var(--serif);font-weight:400;font-size:2rem;line-height:1.1;margin-bottom:1rem}
+.card p{font-family:var(--serif);font-size:1.22rem;line-height:1.6;color:var(--muted)}
+.card .count{margin-top:1.4rem;font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--faint)}
+.x{position:absolute;top:12px;right:14px;width:34px;height:34px;border-radius:50%;font-size:1.3rem;color:var(--muted)}
+.x:hover{background:rgba(255,255,255,.08)}
+
+/* ---------- regrets ---------- */
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;width:min(980px,100%);margin:1.6rem 0}
+.rcard{position:relative;padding:1.5rem 1.4rem 2.6rem;border-radius:20px;background:var(--glass);border:1px solid var(--line);text-align:left;min-height:170px;overflow:hidden;cursor:pointer;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;
+  opacity:0;translate:0 24px;transition:opacity .9s ease var(--sd),translate 1s var(--ease) var(--sd),border-color .6s}
+.scene.active .rcard{opacity:1;translate:0 0}
+.rcard:hover{border-color:rgba(255,255,255,.22)}
+.rnum{font-family:var(--serif);font-style:italic;font-size:.95rem;color:var(--faint)}
+.rtext{margin-top:.5rem;font-family:var(--serif);font-size:1.2rem;line-height:1.52;filter:blur(calc((1 - var(--p,0)) * 9px));opacity:calc(.22 + var(--p,0) * .78)}
+.rhint{position:absolute;left:1.4rem;bottom:1rem;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);opacity:calc(1 - var(--p,0) * 2)}
+.rbar{position:absolute;left:0;bottom:0;height:2px;width:calc(var(--p,0) * 100%);background:linear-gradient(90deg,var(--pink),var(--gold));transition:opacity 1s}
+.rcard.done{border-color:rgba(255,143,184,.35);background:rgba(255,143,184,.05)}
+.rcard.done .rbar{opacity:0}
+
+/* ---------- confession ---------- */
+.letter{font-family:var(--hand);font-size:clamp(1.45rem,2.6vw,1.95rem);line-height:1.42;max-width:40rem;width:100%;text-align:left;min-height:6rem;margin-top:1rem;cursor:pointer}
+.letter p+p{margin-top:.85rem}
+.caret{display:inline-block;width:2px;height:1.05em;background:var(--pink);margin-left:3px;vertical-align:-.12em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.skip-hint{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-top:.6rem;transition:opacity .6s}
+.skip-hint.hide{opacity:0!important}
+.ana-block{display:flex;flex-direction:column;align-items:center;gap:1.2rem;margin-top:2.6rem;opacity:0;translate:0 24px;pointer-events:none;transition:opacity 1.2s ease,translate 1.2s var(--ease)}
+.ana-block.show{opacity:1;translate:0 0;pointer-events:auto}
+.ana-block.hidden{display:none}
+.anagram{display:flex;gap:.1em;font-family:var(--serif);font-weight:300;font-size:clamp(3.6rem,12vw,7.2rem);line-height:1;transition:filter 1.2s,letter-spacing 1.2s}
+.anagram span{display:inline-block;background:linear-gradient(180deg,#fff,var(--rose) 55%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.anagram.brand{filter:drop-shadow(0 0 26px rgba(255,217,160,.45))}
+.proud{font-family:var(--serif);font-style:italic;font-size:clamp(1.7rem,3.6vw,2.5rem);color:var(--rose);text-align:center}
+
+/* ---------- goodbye ---------- */
+.goodbye{display:grid;width:100%;place-items:center}
+.goodbye>*{grid-area:1/1}
+.gb-intro{transition:opacity 1.2s ease,translate 1.2s var(--ease)}
+.gb-intro.gone{opacity:0;translate:0 -30px;pointer-events:none}
+.lantern-input{display:flex;flex-direction:column;align-items:center;gap:1rem;width:min(470px,100%);margin-top:.6rem}
+textarea{width:100%;min-height:110px;resize:none;padding:1rem 1.2rem;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.045);
+  color:var(--ink);font-family:var(--hand);font-size:1.55rem;line-height:1.3;outline:none;transition:border-color .3s,box-shadow .3s}
+textarea::placeholder{color:var(--faint)}
+textarea:focus{border-color:rgba(255,143,184,.5);box-shadow:0 0 0 6px rgba(255,143,184,.08)}
+.release{padding:.95rem 2.1rem;border-radius:999px;background:linear-gradient(135deg,#ff9fc4,#ffc999);color:#2a1020;font-weight:500;letter-spacing:.16em;text-transform:uppercase;font-size:.76rem;
+  box-shadow:0 10px 40px rgba(255,150,170,.35);transition:transform .35s var(--ease),box-shadow .35s}
+.release:hover{transform:translateY(-3px);box-shadow:0 16px 50px rgba(255,150,170,.5)}
+.final{visibility:hidden;max-width:40rem}
+.final.show{visibility:visible}
+.final .sign{font-family:var(--hand);font-size:1.6rem;color:var(--rose)}
+.final-actions{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:.6rem;opacity:0;transition:opacity 1.2s ease}
+.final.show .final-actions{opacity:1;transition-delay:var(--ad,8s)}
+#lanterns{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.lantern{position:absolute;width:46px;height:60px;margin:-30px 0 0 -23px;scale:var(--s,1);border-radius:42% 42% 30% 30%/50% 50% 40% 40%;
+  background:radial-gradient(ellipse at 50% 72%,#fff6cf 0%,#ffc06a 45%,#e46e38 100%);
+  box-shadow:0 0 40px 14px rgba(255,170,90,.45),0 0 130px 44px rgba(255,140,80,.16)}
+.lantern::after{content:"";position:absolute;bottom:6px;left:50%;width:14px;height:6px;margin-left:-7px;border-radius:50%;background:#fff8d8;filter:blur(2px)}
+.lmsg{position:absolute;top:118%;left:50%;translate:-50% 0;width:220px;text-align:center;font-family:var(--hand);font-size:1.15rem;line-height:1.2;color:var(--rose);text-shadow:0 0 12px rgba(255,143,184,.6)}
+
+/* ---------- chrome ---------- */
+#nav{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));translate:-50% 0;z-index:6;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:999px;
+  background:rgba(20,12,28,.5);border:1px solid var(--line);backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .8s}
+#nav.on{opacity:1;pointer-events:auto}
+.navbtn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:1rem;transition:background .3s,color .3s,opacity .3s}
+.navbtn:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+.navbtn:disabled{opacity:.2;pointer-events:none}
+.dots{display:flex;gap:8px;align-items:center}
+.dot{position:relative;width:7px;height:7px;border-radius:99px;background:var(--faint);transition:width .5s var(--ease),background .4s}
+.dot.on{width:26px;background:var(--pink)}
+.dot::after{content:attr(data-label);position:absolute;bottom:22px;left:50%;translate:-50% 4px;white-space:nowrap;font-size:.68rem;letter-spacing:.14em;color:var(--muted);opacity:0;transition:.3s;pointer-events:none}
+.dot:hover::after{opacity:1;translate:-50% 0}
+#sound{position:fixed;top:max(18px,env(safe-area-inset-top));right:18px;z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--glass);
+  backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;gap:3px;opacity:0;pointer-events:none;transition:opacity .8s}
+#sound.show{opacity:1;pointer-events:auto}
+#sound span{width:3px;height:5px;border-radius:2px;background:var(--muted)}
+#sound.on span{background:var(--pink);animation:eq 1.1s ease-in-out infinite}
+#sound.on span:nth-child(2){animation-delay:.2s}#sound.on span:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:5px}50%{height:16px}}
+
+@media (max-width:640px){
+  .scene{padding:5vh 5vw 12vh}
+  .cake{scale:.85;margin:0}
+  .star span{font-size:1rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .name span,.begin{animation-duration:.01s!important;animation-delay:0s!important}
+  .w{transition-duration:.3s;filter:none}
+}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div id="glow"></div>
+
+<!-- 0 · INTRO -->
+<section class="scene active" data-label="begin" data-key="intro">
+  <div class="scroll"><div class="inner center">
+    <p class="eyebrow reveal" data-delay=".2">a small universe, made for</p>
+    <h1 class="name" id="introName"></h1>
+    <p class="lede reveal" id="introLine" data-delay="1.7"></p>
+    <button class="begin" id="begin">tap to begin</button>
+  </div></div>
+</section>
+
+<!-- 1 · BIRTHDAY -->
+<section class="scene" data-label="birthday" data-key="bday">
+  <div class="scroll"><div class="inner center">
+    <div class="swap">
+      <div class="bday-head center" id="bdayHead">
+        <p class="eyebrow reveal">make a wish</p>
+        <h2 class="title reveal">One candle, <em>for you</em>.</h2>
+      </div>
+      <div class="bday-msg center" id="bdayMsg"></div>
+    </div>
+    <div class="cake">
+      <div class="halo" id="halo"></div>
+      <div class="plate"></div>
+      <div class="tier t1"></div>
+      <div class="tier t2"></div>
+      <div class="candle" id="candle"><div class="flame" id="flame"></div><div class="wick"></div></div>
+    </div>
+    <button class="hold fadein" id="blowBtn" style="--fd:1.6s">
+      <svg viewBox="0 0 44 44"><circle class="track" cx="22" cy="22" r="20"/><circle class="prog" cx="22" cy="22" r="20"/></svg>
+      <span>hold to blow it out</span>
+    </button>
+  </div></div>
+</section>
+
+<!-- 2 · CHAT -->
+<section class="scene" data-label="the joke" data-key="chat">
+  <div class="scroll"><div class="inner center">
+    <p class="eyebrow reveal">11 november</p>
+    <h2 class="title reveal">The <em>December</em> mystery</h2>
+    <div class="phone fadein" style="--fd:1.2s">
+      <div class="phone-head"><div class="ava">🍜</div><div class="who"><b id="chatName"></b><small>instagram · direct</small></div></div>
+      <div class="phone-body" id="chatBody"></div>
+    </div>
+    <div class="subs hide" id="subs" aria-live="polite">
+      <small id="subWho"></small>
+      <p id="subText"></p>
+    </div>
+    <button class="ghost fadein" id="replay" style="--fd:1.8s">↻ replay</button>
+  </div></div>
+</section>
+
+<!-- 3 · MEMORIES -->
+<section class="scene" data-label="memories" data-key="mem">
+  <div class="mem-wrap">
+    <div class="center">
+      <p class="eyebrow reveal">tap the stars</p>
+      <h2 class="title reveal">Everything I <em>remember</em></h2>
+    </div>
+    <div class="constellation" id="constel"><svg id="constelLines"></svg></div>
+    <p class="lede reveal mem-foot" data-wait id="memDone"></p>
+  </div>
+</section>
+
+<!-- 4 · REGRETS -->
+<section class="scene" data-label="regrets" data-key="reg">
+  <div class="scroll"><div class="inner center">
+    <p class="eyebrow reveal">hold each one to read it</p>
+    <h2 class="title reveal">Things I <em>regret</em></h2>
+    <div class="rgrid" id="rgrid"></div>
+    <p class="lede reveal" data-wait id="regretsAfter"></p>
+  </div></div>
+</section>
+
+<!-- 5 · CONFESSION -->
+<section class="scene" data-label="confession" data-key="conf">
+  <div class="scroll"><div class="inner center">
+    <p class="eyebrow reveal">a confession</p>
+    <div class="letter" id="letter"></div>
+    <p class="skip-hint fadein" id="skipHint" style="--fd:2.2s">tap the letter to skip ahead</p>
+    <div class="ana-block" id="anaBlock">
+      <div class="anagram" id="anagram"></div>
+      <button class="ghost" id="anaBtn">rearrange</button>
+      <p class="lede reveal" data-wait id="anaText"></p>
+      <p class="eyebrow reveal" data-wait data-delay="2.4" id="proudIntro"></p>
+      <blockquote class="proud reveal" data-wait data-delay="3.2" id="proud"></blockquote>
+      <p class="lede reveal" data-wait data-delay="4.6" id="proudReply"></p>
+    </div>
+  </div></div>
+</section>
+
+<!-- 6 · GOODBYE -->
+<section class="scene" data-label="goodbye" data-key="bye">
+  <div class="scroll"><div class="inner center">
+    <div class="goodbye">
+      <div class="gb-intro center" id="gbIntro">
+        <p class="eyebrow reveal">the goodbye</p>
+        <h2 class="title reveal">Write something to her,<br><em>then let it go.</em></h2>
+        <div class="lantern-input fadein" style="--fd:1.6s">
+          <textarea id="wish" maxlength="160" placeholder="say whatever you never got to say…"></textarea>
+          <button class="release" id="releaseBtn">release the lantern</button>
+          <small class="tiny">it isn't saved anywhere. it just floats away.</small>
+        </div>
+      </div>
+      <div class="final center" id="final"></div>
+    </div>
+  </div></div>
+</section>
+
+<div id="lanterns"></div>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="card" id="card" role="dialog" aria-modal="true">
+    <button class="x" id="closeCard" aria-label="close">×</button>
+    <div class="card-emoji" id="cEmoji"></div>
+    <h3 id="cTitle"></h3>
+    <p id="cText"></p>
+    <div class="count" id="cCount"></div>
+  </div>
+</div>
+
+<nav id="nav">
+  <button class="navbtn" id="prev" aria-label="previous">←</button>
+  <div class="dots" id="dots"></div>
+  <button class="navbtn" id="next" aria-label="next">→</button>
+</nav>
+<button id="sound" aria-label="toggle music"><span></span><span></span><span></span></button>
+
+<script>
+/* =====================================================================
+   EVERYTHING YOU MIGHT WANT TO EDIT LIVES IN THIS DATA BLOCK.
+   The words are drafts built from what you told me.
+   Rewrite them in your own voice. That's what will make it hers.
+   ===================================================================== */
+const DATA = {
+  name: 'Airah',
+  brand: 'RAAHI',
+  from: 'the boring one',              // ← put your name here if you like
+  introLine: 'one last gift, from someone who still texts you on Sundays',
+
+  /* MUSIC: put the song file in the same folder as this html file */
+  music: 'goodbye-to-a-lover-again.mp3',
+  musicVolume: 0.6,                    // 0 to 1
+  musicStart: 0,                       // second to start the song from, e.g. 45
+  chimes: true,                        // little sounds on taps; set false if they clash with the song
+
+  birthday: [
+    'I started building this for your birthday, back when it was supposed to be a surprise and you were supposed to roast every pixel of it.',
+    "I'm finishing it anyway. You deserve to have it."
+  ],
+
+  /* en: is the English subtitle shown under the phone. Leave it out for messages already in English. */
+  chat: [
+    { from: 'note', text: '11 November' },
+    { from: 'me',  text: 'December mein hai Kisi ki 👀',      en: "Someone's birthday is in December 👀" },
+    { from: 'her', text: 'MUJHE KESYYYY PATA HO GA😭😭😭',    en: 'HOW WOULD I EVEN KNOWWW 😭😭😭' },
+    { from: 'me',  text: 'you know that person' },
+    { from: 'me',  text: 'very well' },
+    { from: 'her', text: 'Nope' },
+    { from: 'her', text: 'Bata do',                          en: 'Just tell me' },
+    { from: 'me',  text: 'Quaid e Azam 😇',                  en: 'Quaid-e-Azam, founder of Pakistan. Born 25 December 😇' },
+    { from: 'her', text: 'Waaa da hyaallll',                 en: 'Wowww, what a thought' },
+    { from: 'her', text: 'Lie' },
+    { from: 'me',  text: 'its Maybe your birthday' },
+    { from: 'me',  text: 'or Quaid e azam' },
+    { from: 'me',  text: 'dono try karlena',                 en: 'Try guessing both' },
+    { from: 'her', text: 'I can believe u have a crush on Quid e azam but not mine' },
+    { from: 'me',  text: 'sai hai 💔',                       en: 'Fair enough 💔' },
+    { from: 'her', text: 'Say wallahi bro say wallahi',      en: 'Swear to God, bro. Swear to God.' },
+    { from: 'me',  text: 'wallahi bruhh wallahi 😇',         en: 'I swear to God, bruh 😇' },
+    { from: 'note', text: '6 December' },
+    { from: 'me',  text: 'Happy Birthday Airah 💗💗💗💗💗' },
+    { from: 'end', text: 'it was yours. it was always yours.' }
+  ],
+
+  memories: [
+    { emoji: '🏓', label: '29', title: 'Emoji pong',
+      text: 'You hit a new high score of 29, then hit 29 again and sent me 🤓 like you\'d won a gold medal. You even tried to play it with 😍. Genius behaviour.' },
+    { emoji: '🩷', label: 'only pink', title: 'Only pink',
+      text: 'I said pink looks good on you. You said everything looks good. I said only pink. You still got the last word, like always.' },
+    { emoji: '🚿', label: 'the slander', title: 'The shower slander',
+      text: 'You told me I don\'t shower daily. For the record: I do. For the record: you never took it back.' },
+    { emoji: '🦜', label: 'dis you', title: '"dis you"',
+      text: 'I sent you a parrot and said "dis you." You said cute. I refused to mention its other traits. You sent an entire line of hahahahas.' },
+    { emoji: '📺', label: 'dar e nijaat', title: 'The biggest drama',
+      text: 'You\'d never heard of Dar-e-Nijaat. I said you\'re the bigger drama. You said I\'m the biggest drama, and a flop one. And then admitted you were still watching.' },
+    { emoji: '🤖', label: 'AI Airah', title: 'The AI named after you',
+      text: 'I spent days building an AI that roasted back exactly like you. You were so annoyed when I asked to name it Airah, so obviously, I named it Airah. Then you showed it to Ameena anyway.' },
+    { emoji: '🌙', label: 'late nights', title: 'The late nights',
+      text: 'On the nights the feeling wouldn\'t leave you, you\'d stay awake until it passed, and I\'d keep talking. I\'d do every one of those nights again.' },
+    { emoji: '🎬', label: 'the movie', title: 'The movie we postponed',
+      text: 'We planned to watch a movie together. Something came up and we said "later." I think about that "later" a lot.' },
+    { emoji: '🤲', label: 'wallahi', title: 'Say wallahi',
+      text: 'You never believed a single word I said unless I swore on it. So, wallahi: I miss you.' },
+    { emoji: '📱', label: 'sundays', title: 'Sundays',
+      text: '"So it\'s Sunday btw, aren\'t you gonna text me?" I kept sending it. I think some part of me will keep sending it.' }
+  ],
+  memoriesDone: 'Ten stars. You were in every single one of them.',
+
+  regrets: [
+    'You told me about the dizziness, the pressure, the nights you couldn\'t move. I asked you to see a doctor again and again, and every time you turned it into a joke, I let the joke win.',
+    'I asked you to tell your family, or one close friend. You said no every time. I wish I had found a way to make you say yes.',
+    'Your silences used to last for weeks, so this one didn\'t scare me. I wish I had checked on you anyway.',
+    'I missed you in every one of those gaps. I never said it once.',
+    'We kept postponing that movie because I thought we had time.',
+    'I was launching RAAHI this summer. I never got to tell you.'
+  ],
+  regretsAfter: 'You\'d read this list and call me dramatic. You\'d tell me to stop blaming myself and go to sleep. For once, I\'m trying to listen to you.',
+
+  letter: [
+    'Airah,',
+    'I never said this properly, so here it is. You were one of my favourite people. Not in a passing way. In the way where something funny happens and you\'re the first person I want to send it to.',
+    'You had more energy than I could ever match. I\'m the boring one. You were the one who made every conversation feel alive, and even your sarcasm felt like care, once I learned how to read it.',
+    'I used to miss you in our gaps, every single time, and I acted like I didn\'t. I still miss you. That part hasn\'t changed.',
+    'And there\'s one more thing I was saving for the right moment…'
+  ],
+  anagramText: 'Same letters as your name. I never got to tell you. Now every time someone says it, I\'ll hear yours.',
+  proudIntro: 'what you said about me, when I wasn\'t there to hear it',
+  proudQuote: '"I\'m proud of him."',
+  proudReply: 'I\'m proud of you too. I\'m proud I got to know you.',
+
+  defaultWish: 'I miss you.',
+  goodbye: [
+    'Ameena says the last thing you told her was that if you ever hurt anyone, knowingly or unknowingly, you hoped they could forgive you.',
+    'There is nothing to forgive. Not the silences, not the sarcasm, not the roasting. You didn\'t hurt me. You just left too early.',
+    'Thank you for the jokes, the late nights, the 🤓, the 29, and for trusting me with things you didn\'t tell anyone else.',
+    'I\'m going to build RAAHI. I\'m going to finish what I start. And sometimes, I\'ll even sleep at a normal hour, because you asked me why I hadn\'t.',
+    'May you find peace, wherever you are.'
+  ]
+};
+
+/* ===================================================================== */
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+
+/* ---------- populate content ---------- */
+[...DATA.name].forEach((c, i) => { const s = document.createElement('span'); s.textContent = c; s.style.setProperty('--i', i); $('#introName').appendChild(s); });
+$('#introName').setAttribute('aria-label', DATA.name);
+$('#introLine').textContent = DATA.introLine;
+$('#chatName').textContent = DATA.name + ' 🍜';
+
+$('#bdayMsg').innerHTML =
+  `<h2 class="title reveal" data-wait>Happy birthday, <em>${esc(DATA.name)}</em>.</h2>` +
+  DATA.birthday.map((t, i) => `<p class="lede reveal" data-wait data-delay="${1 + i * 1.6}">${esc(t)}</p>`).join('');
+
+$('#memDone').textContent = DATA.memoriesDone;
+$('#regretsAfter').textContent = DATA.regretsAfter;
+$('#anaText').textContent = DATA.anagramText;
+$('#proudIntro').textContent = DATA.proudIntro;
+$('#proud').textContent = DATA.proudQuote;
+$('#proudReply').textContent = DATA.proudReply;
+
+const step = 1.9;
+$('#final').innerHTML =
+  DATA.goodbye.map((t, i) => `<p class="lede reveal" data-wait data-delay="${i * step}">${esc(t)}</p>`).join('') +
+  `<h2 class="title reveal" data-wait data-delay="${DATA.goodbye.length * step + .4}">Until we meet again, <em>${esc(DATA.name)}</em>.</h2>` +
+  `<p class="sign reveal" data-wait data-delay="${DATA.goodbye.length * step + 1.8}">yours, ${esc(DATA.from)} 🕊️</p>` +
+  `<div class="final-actions" style="--ad:${DATA.goodbye.length * step + 3}s">
+     <button class="ghost" id="moreLanterns">light another lantern</button>
+     <button class="ghost" id="again">begin again</button>
+   </div>`;
+
+/* split .reveal text into animated words */
+function splitWords(el) {
+  const base = parseFloat(el.dataset.delay ?? (el.hasAttribute('data-wait') ? 0 : .6));
+  let i = 0;
+  const walk = node => {
+    [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+          const s = document.createElement('span');
+          s.className = 'w'; s.textContent = part;
+          s.style.setProperty('--i', i++); s.style.setProperty('--d', base + 's');
+          frag.appendChild(s);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) walk(n);
+    });
+  };
+  walk(el);
+}
+
+/* ---------- sky canvas ---------- */
+const sky = $('#sky'), ctx = sky.getContext('2d');
+let W = 0, H = 0, stars = [], motes = [], parts = [], shoot = null, nextShoot = 4000;
+const mouse = { x: innerWidth / 2, y: innerHeight / 2 }, par = { x: 0, y: 0 }, glowPos = { x: innerWidth / 2, y: innerHeight / 2 };
+const TINTS = { intro:[255,143,184], bday:[255,190,120], chat:[170,130,255], mem:[255,194,217], reg:[140,150,255], conf:[255,143,184], bye:[255,170,90] };
+let tint = [...TINTS.intro], tintT = [...TINTS.intro];
+
+function newMote(any) {
+  return { x: Math.random() * W, y: any ? Math.random() * H : H + 80, r: Math.random() * 55 + 20,
+           a: Math.random() * .07 + .02, vy: -(Math.random() * .18 + .05), vx: (Math.random() - .5) * .12, ph: Math.random() * 6.28 };
+}
+function resize() {
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  sky.width = W * DPR; sky.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const n = Math.min(REDUCED ? 120 : 380, Math.floor(W * H / 4200));
+  stars = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.2 + .2,
+    z: Math.random() * .9 + .1, ph: Math.random() * 6.28, sp: Math.random() * 1.5 + .4 }));
+  if (!motes.length) motes = Array.from({ length: REDUCED ? 8 : 22 }, () => newMote(true));
+  layoutLines();
+}
+function burst(x, y, n = 50) {
+  if (REDUCED) n = Math.ceil(n / 3);
+  const cols = [[255,143,184],[255,217,160],[255,236,246],[255,194,217]];
+  for (let i = 0; i < n; i++) {
+    const ang = Math.random() * 6.283, sp = Math.random() * 4.5 + 1.2;
+    parts.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 1.8, life: 1, decay: Math.random() * .012 + .007,
+      size: Math.random() * 5 + 3, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .2, c: cols[i % cols.length] });
+  }
+}
+let lastT = 0;
+function frame(t) {
+  const dt = Math.min(50, t - (lastT || t)) / 16.67; lastT = t;
+  for (let k = 0; k < 3; k++) tint[k] += (tintT[k] - tint[k]) * .02 * dt;
+  par.x += ((mouse.x / W - .5) - par.x) * .04 * dt;
+  par.y += ((mouse.y / H - .5) - par.y) * .04 * dt;
+  ctx.clearRect(0, 0, W, H);
+
+  const tc = `${tint[0] | 0},${tint[1] | 0},${tint[2] | 0}`;
+  for (const m of motes) {
+    m.x += m.vx * dt + Math.sin(t * .0003 + m.ph) * .15; m.y += m.vy * dt;
+    if (m.y < -120) Object.assign(m, newMote(false));
+    const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r);
+    g.addColorStop(0, `rgba(${tc},${m.a})`); g.addColorStop(1, `rgba(${tc},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 6.283); ctx.fill();
+  }
+  for (const s of stars) {
+    const a = (.25 + .75 * Math.abs(Math.sin(t * .001 * s.sp + s.ph))) * s.z;
+    const x = (((s.x - par.x * 50 * s.z) % W) + W) % W, y = (((s.y - par.y * 50 * s.z) % H) + H) % H;
+    ctx.fillStyle = `rgba(255,246,250,${a})`; ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.283); ctx.fill();
+  }
+  if (!REDUCED && t > nextShoot && !shoot) {
+    shoot = { x: W * (.3 + Math.random() * .7), y: H * Math.random() * .35, vx: -(8 + Math.random() * 4), vy: 3 + Math.random() * 2, life: 1 };
+    nextShoot = t + 6000 + Math.random() * 9000;
+  }
+  if (shoot) {
+    shoot.x += shoot.vx * dt; shoot.y += shoot.vy * dt; shoot.life -= .014 * dt;
+    const g = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.vx * 14, shoot.y - shoot.vy * 14);
+    g.addColorStop(0, `rgba(255,255,255,${Math.max(0, shoot.life)})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y);
+    ctx.lineTo(shoot.x - shoot.vx * 14, shoot.y - shoot.vy * 14); ctx.stroke();
+    if (shoot.life <= 0) shoot = null;
+  }
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.vy += .06 * dt; p.vx *= .985; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.life -= p.decay * dt;
+    if (p.life <= 0) { parts.splice(i, 1); continue; }
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = p.life;
+    ctx.fillStyle = `rgb(${p.c[0]},${p.c[1]},${p.c[2]})`;
+    ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * .55, 0, 0, 6.283); ctx.fill(); ctx.restore();
+  }
+  glowPos.x += (mouse.x - glowPos.x) * .14 * dt; glowPos.y += (mouse.y - glowPos.y) * .14 * dt;
+  $('#glow').style.transform = `translate(${glowPos.x}px,${glowPos.y}px)`;
+  requestAnimationFrame(frame);
+}
+addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+/* ---------- music + chimes ---------- */
+const music = document.createElement('audio');
+music.loop = true;
+music.preload = 'auto';
+music.setAttribute('playsinline', '');
+
+// try the exact name first, then common mistakes (hidden double extension, m4a/webm downloads)
+const baseName = DATA.music.replace(/\.(mp3|m4a|aac|wav|ogg|webm)$/i, '');
+const candidates = [...new Set([
+  DATA.music, DATA.music + '.mp3', baseName + '.mp3', baseName + '.m4a',
+  baseName + '.webm', baseName + '.wav', baseName + '.ogg', baseName
+])];
+candidates.forEach((src, i) => {
+  const s = document.createElement('source');
+  s.src = encodeURI(src) + (DATA.musicStart ? '#t=' + DATA.musicStart : '');
+  if (i === candidates.length - 1) s.addEventListener('error', () => musicProblem('missing'));
+  music.appendChild(s);
+});
+document.body.appendChild(music);
+music.addEventListener('playing', () => hideToast());
+
+let soundOn = false, fadeRaf = null, AC = null, master = null;
+
+/* small on-screen message so problems aren't silent */
+const toast = document.createElement('div');
+toast.style.cssText = 'position:fixed;left:50%;top:max(18px,env(safe-area-inset-top));transform:translate(-50%,-20px);z-index:30;' +
+  'max-width:min(92vw,460px);padding:.85rem 1.1rem;border-radius:14px;background:rgba(30,16,34,.92);border:1px solid rgba(255,143,184,.45);' +
+  'color:#f6ecf2;font:400 .82rem/1.5 Inter,system-ui,sans-serif;text-align:center;backdrop-filter:blur(12px);opacity:0;pointer-events:none;' +
+  'transition:opacity .5s,transform .5s';
+document.body.appendChild(toast);
+let toastTimer = null;
+function showToast(msg, ms = 9000) {
+  toast.textContent = msg; toast.style.opacity = '1'; toast.style.transform = 'translate(-50%,0)';
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms);
+}
+function hideToast() { toast.style.opacity = '0'; toast.style.transform = 'translate(-50%,-20px)'; }
+
+let retryArmed = false;
+function musicProblem(kind, err) {
+  console.warn('Music problem:', kind, err || music.error);
+  soundOn = false; $('#sound').classList.remove('on');
+  if (kind === 'blocked') {
+    showToast('Your browser blocked the music. Tap anywhere to start it.');
+    if (!retryArmed) {
+      retryArmed = true;
+      addEventListener('pointerdown', () => { retryArmed = false; if (!soundOn) setSound(true); }, { once: true });
+    }
+  } else {
+    showToast(`Couldn't open "${DATA.music}". Make sure it's in the same folder as this page and that you opened the page in a browser, not a file preview.`, 14000);
+  }
+}
+
+function fadeMusic(to, ms, done) {
+  cancelAnimationFrame(fadeRaf);
+  const from = music.volume, t0 = performance.now();
+  const tick = t => {
+    const k = Math.min(1, (t - t0) / ms);
+    try { music.volume = Math.max(0, Math.min(1, from + (to - from) * k)); } catch (e) {}
+    if (k < 1) fadeRaf = requestAnimationFrame(tick); else if (done) done();
+  };
+  fadeRaf = requestAnimationFrame(tick);
+}
+function initChimes() {
+  if (AC || !DATA.chimes) return;
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  try { AC = new C(); master = AC.createGain(); master.gain.value = .5; master.connect(AC.destination); } catch (e) { AC = null; }
+}
+function setSound(on) {
+  soundOn = on; $('#sound').classList.toggle('on', on);
+  if (on) {
+    initChimes(); if (AC) AC.resume().catch(() => {});
+    if (music.paused) { try { music.volume = 0; } catch (e) {} }
+    let p;
+    try { p = music.play(); } catch (err) { musicProblem('missing', err); return; }
+    if (p && p.catch) p.catch(err => musicProblem(err && err.name === 'NotAllowedError' ? 'blocked' : 'missing', err));
+    fadeMusic(DATA.musicVolume ?? .6, 2500);
+  } else {
+    fadeMusic(0, 700, () => music.pause());
+  }
+}
+function chime(f = 659.25) {
+  if (!soundOn || !AC) return;
+  const t = AC.currentTime;
+  [[f, .07], [f * 2, .02]].forEach(([fr, v]) => {
+    const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = fr;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + 2.6);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 2.7);
+  });
+}
+$('#sound').addEventListener('click', e => { e.stopPropagation(); setSound(!soundOn); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) music.pause();
+  else if (soundOn) music.play().catch(() => {});
+});
+
+/* ---------- hold-to-act helper ---------- */
+function makeHold(el, ms, onProg, onDone) {
+  let p = 0, holding = false, done = false, last = 0, raf = null;
+  const tick = t => {
+    const dt = last ? t - last : 16; last = t;
+    p = Math.max(0, Math.min(1, p + (holding ? dt / ms : -dt / (ms * .6))));
+    el.style.setProperty('--p', p); onProg && onProg(p);
+    if (p >= 1 && !done) { done = true; holding = false; el.classList.add('done'); el.classList.remove('holding'); onDone && onDone(); }
+    if (!done && (holding || p > 0)) raf = requestAnimationFrame(tick); else { raf = null; last = 0; }
+  };
+  const start = e => {
+    if (done) return;
+    if (e.pointerType === 'mouse' || e.type === 'keydown') e.preventDefault();
+    holding = true; el.classList.add('holding');
+    if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
+  };
+  const stop = () => { holding = false; el.classList.remove('holding'); if (!raf && !done && p > 0) { last = 0; raf = requestAnimationFrame(tick); } };
+  el.addEventListener('pointerdown', start);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, stop));
+  el.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) start(e); });
+  el.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') stop(); });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+/* ---------- birthday ---------- */
+makeHold($('#blowBtn'), 1700,
+  p => { $('#flame').style.setProperty('--lean', p); $('#halo').style.opacity = 1 - p * .6; },
+  () => {
+    $('#flame').classList.add('out'); $('#halo').classList.add('out');
+    for (let i = 0; i < 4; i++) {
+      const s = document.createElement('div'); s.className = 'smoke';
+      s.style.setProperty('--sd', i * .25 + 's'); s.style.setProperty('--sx', (Math.random() * 40 - 20) + 'px');
+      $('#candle').appendChild(s);
+    }
+    chime(523.25); setTimeout(() => chime(659.25), 180); setTimeout(() => chime(783.99), 360);
+    const r = $('#candle').getBoundingClientRect(); burst(r.left + r.width / 2, r.top - 20, 110);
+    $('#bdayHead').classList.add('gone');
+    setTimeout(() => $('#bdayMsg').querySelectorAll('.reveal').forEach(e => e.classList.add('go')), 500);
+  });
+
+/* ---------- chat replay + subtitles ---------- */
+const chatBody = $('#chatBody'), subs = $('#subs'), subWho = $('#subWho'), subText = $('#subText');
+let chatRun = 0, chatPlayed = false, subTimer = null;
+function showSub(m) {
+  clearTimeout(subTimer);
+  if (!m || !m.en) { subs.classList.add('hide'); return; }
+  const wasHidden = subs.classList.contains('hide');
+  subs.classList.remove('hide'); subs.classList.add('swap');
+  subTimer = setTimeout(() => {
+    subWho.textContent = m.from === 'her' ? DATA.name + ', in English' : 'me, in English';
+    subText.textContent = m.en;
+    subs.classList.remove('swap');
+  }, wasHidden ? 0 : 260);
+}
+function addMsg(m) {
+  const d = document.createElement('div'); d.className = 'msg ' + m.from; d.textContent = m.text;
+  chatBody.appendChild(d); chatBody.scrollTop = chatBody.scrollHeight;
+  showSub(m);
+  return d;
+}
+async function playChat() {
+  const run = ++chatRun; chatBody.innerHTML = ''; showSub(null);
+  for (const m of DATA.chat) {
+    if (run !== chatRun) return;
+    if (m.from === 'her') {
+      const t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>';
+      chatBody.appendChild(t); chatBody.scrollTop = chatBody.scrollHeight;
+      await sleep(REDUCED ? 200 : 900 + Math.min(1500, m.text.length * 32));
+      t.remove();
+    } else {
+      // a little extra time on lines with subtitles so they can be read
+      await sleep(REDUCED ? 150 : (m.from === 'end' ? 1800 : 700 + Math.min(1100, m.text.length * 22) + (m.en ? 500 : 0)));
+    }
+    if (run !== chatRun) return;
+    addMsg(m);
+    if (m.from === 'end') chime(880);
+  }
+}
+$('#replay').addEventListener('click', playChat);
+
+/* ---------- memories constellation ---------- */
+const POS = [[14,28],[26,64],[38,22],[50,48],[62,18],[72,66],[85,32],[84,82],[50,84],[16,84]];
+const constel = $('#constel'), svg = $('#constelLines'), starEls = [], lines = [], seen = new Set();
+let memDoneShown = false, modalOpen = false;
+DATA.memories.forEach((m, i) => {
+  const p = POS[i] || [12 + Math.random() * 76, 12 + Math.random() * 76];
+  const b = document.createElement('button'); b.className = 'star';
+  b.style.left = p[0] + '%'; b.style.top = p[1] + '%';
+  b.style.setProperty('--sd', (.7 + i * .12) + 's'); b.style.setProperty('--tw', (Math.random() * 2.6) + 's');
+  b.innerHTML = `<i></i><span>${esc(m.label)}</span>`; b.setAttribute('aria-label', m.title);
+  b.addEventListener('click', () => openMemory(i));
+  constel.appendChild(b); starEls.push({ el: b, p });
+});
+const mkLine = cls => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l.setAttribute('class', cls); svg.appendChild(l); return l; };
+for (let i = 0; i < starEls.length - 1; i++) lines.push({ a: i, b: i + 1, g: mkLine('guide'), l: mkLine('glow') });
+function layoutLines() {
+  const w = constel.offsetWidth, h = constel.offsetHeight; if (!w || !h) return;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  lines.forEach(o => {
+    const A = starEls[o.a].p, B = starEls[o.b].p;
+    const x1 = A[0] / 100 * w, y1 = A[1] / 100 * h, x2 = B[0] / 100 * w, y2 = B[1] / 100 * h, len = Math.hypot(x2 - x1, y2 - y1);
+    [o.g, o.l].forEach(L => { L.setAttribute('x1', x1); L.setAttribute('y1', y1); L.setAttribute('x2', x2); L.setAttribute('y2', y2); });
+    o.l.style.strokeDasharray = len;
+    o.l.style.strokeDashoffset = (seen.has(o.a) && seen.has(o.b)) ? 0 : len;
+  });
+}
+const modal = $('#modal'), card = $('#card');
+function openMemory(i) {
+  const m = DATA.memories[i];
+  $('#cEmoji').textContent = m.emoji; $('#cTitle').textContent = m.title; $('#cText').textContent = m.text;
+  const first = !seen.has(i); seen.add(i); starEls[i].el.classList.add('seen');
+  $('#cCount').textContent = `${seen.size} of ${DATA.memories.length} remembered`;
+  modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); modalOpen = true;
+  layoutLines(); chime(PENTA[i % PENTA.length]);
+  if (first) { const r = starEls[i].el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 30); }
+  setTimeout(() => $('#closeCard').focus(), 50);
+}
+function closeModal() {
+  if (!modalOpen) return;
+  modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); modalOpen = false;
+  card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg');
+  if (seen.size === DATA.memories.length && !memDoneShown) {
+    memDoneShown = true;
+    setTimeout(() => { $('#memDone').classList.add('go'); burst(innerWidth / 2, innerHeight * .45, 120); chime(1046.5); }, 500);
+  }
+}
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+$('#closeCard').addEventListener('click', closeModal);
+card.addEventListener('pointermove', e => {
+  const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  card.style.setProperty('--rx', (-(y - .5) * 10) + 'deg'); card.style.setProperty('--ry', ((x - .5) * 12) + 'deg');
+  card.style.setProperty('--mx', x * 100 + '%'); card.style.setProperty('--my', y * 100 + '%');
+});
+card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
+
+/* ---------- regrets ---------- */
+let revealed = 0;
+DATA.regrets.forEach((t, i) => {
+  const c = document.createElement('div'); c.className = 'rcard'; c.tabIndex = 0;
+  c.style.setProperty('--sd', (.7 + i * .1) + 's');
+  c.innerHTML = `<span class="rnum">${String(i + 1).padStart(2, '0')}</span><p class="rtext">${esc(t)}</p><span class="rhint">hold to read</span><span class="rbar"></span>`;
+  $('#rgrid').appendChild(c);
+  makeHold(c, 1500, null, () => {
+    revealed++; chime(PENTA[i % PENTA.length] / 2);
+    const r = c.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 14);
+    if (revealed === DATA.regrets.length) setTimeout(() => $('#regretsAfter').classList.add('go'), 600);
+  });
+});
+
+/* ---------- confession ---------- */
+let letterStarted = false, skipType = REDUCED;
+$('#letter').addEventListener('click', () => { skipType = true; });
+async function typeLetter() {
+  letterStarted = true;
+  const box = $('#letter'), caret = document.createElement('span'); caret.className = 'caret';
+  for (const para of DATA.letter) {
+    const p = document.createElement('p'); box.appendChild(p);
+    if (!skipType) p.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    for (let i = 1; i <= para.length; i++) {
+      if (skipType) { p.textContent = para; break; }
+      p.textContent = para.slice(0, i); p.appendChild(caret);
+      const ch = para[i - 1];
+      await sleep(ch === ',' ? 180 : (ch === '.' || ch === '…') ? 320 : 24);
+    }
+    p.appendChild(caret);
+    if (!skipType) await sleep(550);
+  }
+  caret.remove(); $('#skipHint').classList.add('hide');
+  $('#anaBlock').classList.add('show');
+}
+const anaEl = $('#anagram'), FROM = DATA.name.toUpperCase(), TO = DATA.brand.toUpperCase();
+const letters = [...FROM].map(c => { const s = document.createElement('span'); s.textContent = c; anaEl.appendChild(s); return s; });
+const order = (() => { const used = []; return [...TO].map(ch => { const i = [...FROM].findIndex((c, j) => !used[j] && c === ch); if (i > -1) used[i] = true; return i; }); })();
+if (order.includes(-1) || FROM.length !== TO.length) $('#anaBlock').classList.add('hidden');
+let isBrand = false, anaShown = false;
+$('#anaBtn').addEventListener('click', () => {
+  const first = letters.map(l => l.getBoundingClientRect());
+  isBrand = !isBrand;
+  (isBrand ? order : letters.map((_, i) => i)).forEach(i => anaEl.appendChild(letters[i]));
+  letters.forEach((l, k) => {
+    const a = first[k], b = l.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+    if (!dx && !dy) return;
+    const lift = (k % 2 ? 1 : -1) * 70;
+    l.animate([
+      { transform: `translate(${dx}px,${dy}px)` },
+      { transform: `translate(${dx / 2}px,${dy / 2 + lift}px) rotate(${lift / 5}deg)`, offset: .5 },
+      { transform: 'translate(0,0)' }
+    ], { duration: REDUCED ? 1 : 1500, easing: 'cubic-bezier(.6,0,.2,1)' });
+  });
+  anaEl.classList.toggle('brand', isBrand);
+  $('#anaBtn').textContent = isBrand ? 'back to your name' : 'rearrange';
+  chime(isBrand ? 783.99 : 659.25);
+  if (isBrand && !anaShown) {
+    anaShown = true;
+    setTimeout(() => {
+      const r = anaEl.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 80);
+      ['#anaText', '#proudIntro', '#proud', '#proudReply'].forEach(s => $(s).classList.add('go'));
+    }, 1400);
+  }
+});
+
+/* ---------- goodbye ---------- */
+function spawnLantern(x, y, msg, scale, dur) {
+  const l = document.createElement('div'); l.className = 'lantern';
+  l.style.left = x + 'px'; l.style.top = y + 'px'; l.style.setProperty('--s', scale);
+  if (msg) { const m = document.createElement('div'); m.className = 'lmsg'; m.textContent = msg; l.appendChild(m); }
+  $('#lanterns').appendChild(l);
+  const s = (Math.random() * 40 + 20) * (Math.random() < .5 ? -1 : 1);
+  const a = l.animate([
+    { transform: 'translate(0,0) rotate(0deg)', opacity: 0 },
+    { transform: `translate(${s * .3}px,-8vh) rotate(2deg)`, opacity: 1, offset: .08 },
+    { transform: `translate(${s}px,-45vh) rotate(4deg)`, opacity: 1, offset: .45 },
+    { transform: `translate(${-s}px,-85vh) rotate(-3deg)`, opacity: .8, offset: .8 },
+    { transform: `translate(${s / 2}px,-130vh) rotate(2deg)`, opacity: 0 }
+  ], { duration: dur, easing: 'cubic-bezier(.35,0,.65,1)', fill: 'forwards' });
+  a.onfinish = () => l.remove();
+}
+function lanternSwarm(n, delay = 600) {
+  for (let i = 0; i < n; i++)
+    setTimeout(() => spawnLantern(Math.random() * innerWidth, innerHeight + 50, '', .3 + Math.random() * .45, 12000 + Math.random() * 7000), delay + i * 420);
+}
+let released = false;
+$('#releaseBtn').addEventListener('click', () => {
+  if (released) return; released = true;
+  const msg = $('#wish').value.trim() || DATA.defaultWish;
+  const r = $('#releaseBtn').getBoundingClientRect();
+  spawnLantern(r.left + r.width / 2, r.top - 20, msg, 1, REDUCED ? 6000 : 13000);
+  chime(659.25); setTimeout(() => chime(880), 300);
+  lanternSwarm(REDUCED ? 4 : 16);
+  $('#gbIntro').classList.add('gone');
+  setTimeout(() => { $('#final').classList.add('show'); $('#final').querySelectorAll('.reveal').forEach(e => e.classList.add('go')); }, 2600);
+});
+document.addEventListener('click', e => {
+  if (e.target.id === 'moreLanterns') { lanternSwarm(8, 0); chime(PENTA[Math.floor(Math.random() * 5)]); }
+  if (e.target.id === 'again') go(1);
+});
+
+/* ---------- navigation ---------- */
+const scenes = [...document.querySelectorAll('.scene')];
+let cur = 0, started = false;
+scenes.forEach((s, i) => {
+  const d = document.createElement('button'); d.className = 'dot' + (i === 0 ? ' on' : '');
+  d.dataset.label = s.dataset.label; d.setAttribute('aria-label', s.dataset.label);
+  d.addEventListener('click', () => go(i)); $('#dots').appendChild(d);
+});
+function updateNav() {
+  [...$('#dots').children].forEach((d, i) => d.classList.toggle('on', i === cur));
+  $('#prev').disabled = cur <= 1; $('#next').disabled = cur >= scenes.length - 1;
+}
+function onEnter(key) {
+  tintT = [...(TINTS[key] || TINTS.intro)];
+  if (key === 'chat' && !chatPlayed) { chatPlayed = true; setTimeout(playChat, 1300); }
+  if (key === 'mem') requestAnimationFrame(layoutLines);
+  if (key === 'conf' && !letterStarted) setTimeout(typeLetter, 1300);
+}
+function go(i) {
+  if (i < 0 || i >= scenes.length || i === cur || modalOpen) return;
+  if (!started && i > 0) return;
+  if (started && i === 0) return;
+  scenes[cur].classList.remove('active'); cur = i; scenes[cur].classList.add('active');
+  updateNav(); onEnter(scenes[cur].dataset.key);
+}
+$('#prev').addEventListener('click', () => go(cur - 1));
+$('#next').addEventListener('click', () => go(cur + 1));
+
+function startExperience() {
+  if (started) return;
+  started = true;
+  $('#nav').classList.add('on');
+  $('#sound').classList.add('show');
+  go(1);
+  burst(innerWidth / 2, innerHeight / 2, 90);
+  try { setSound(true); } catch (err) { console.warn('sound unavailable:', err); }
+}
+$('#begin').addEventListener('click', e => { e.stopPropagation(); startExperience(); });
+$('#begin').addEventListener('touchend', e => { e.preventDefault(); startExperience(); }, { passive: false });
+scenes[0].addEventListener('click', () => { if (performance.now() > 2500) startExperience(); });
+
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.target.tagName === 'TEXTAREA' || modalOpen) return;
+  if (!started && (e.key === 'Enter' || e.key === ' ')) { startExperience(); return; }
+  if (e.key === 'ArrowRight') go(cur + 1);
+  if (e.key === 'ArrowLeft') go(cur - 1);
+});
+let tx = 0, ty = 0, tBlocked = false;
+addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  tBlocked = !!e.target.closest('textarea,.hold,.rcard,.phone-body,.modal');
+}, { passive: true });
+addEventListener('touchend', e => {
+  if (tBlocked) return;
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  if (Math.abs(dx) > 70 && Math.abs(dy) < 60) go(cur + (dx < 0 ? 1 : -1));
+}, { passive: true });
+
+/* ---------- init ---------- */
+document.querySelectorAll('.reveal').forEach(splitWords);
+addEventListener('resize', resize);
+resize(); updateNav();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
